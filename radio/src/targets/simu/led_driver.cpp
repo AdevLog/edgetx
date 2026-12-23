@@ -31,6 +31,9 @@ void ledRed() {}
 void ledGreen() {}
 void ledBlue() {}
 void ledOff() {}
+#if defined(STATUS_LED_STATES)
+void ledSetColor(uint32_t) {}
+#endif
 void rgbLedColorApply() {}
 void rgbLedClearAll() {}
 

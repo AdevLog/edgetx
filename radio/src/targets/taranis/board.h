@@ -251,6 +251,9 @@ void ledOff();
 void ledRed();
 void ledGreen();
 void ledBlue();
+#if defined(STATUS_LED_STATES)
+void ledSetColor(uint32_t color); // 0xRRGGBB
+#endif
 
 // LCD driver
 #if defined(PCBX9D) || defined(PCBX9DP) || defined(PCBX9E)

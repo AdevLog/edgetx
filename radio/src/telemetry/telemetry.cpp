@@ -426,6 +426,9 @@ void telemetryReset()
 
   telemetryStreaming = 0; // reset counter only if valid telemetry packets are being detected
   telemetryState = TELEMETRY_INIT;
+#if defined(STATUS_LED_STATES)
+  statusLedLinkReset();
+#endif
 }
 
 #if defined(LOG_TELEMETRY) && !defined(SIMU)

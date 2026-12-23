@@ -574,7 +574,13 @@ constexpr uint8_t OPENTX_START_NO_SPLASH = 0x01;
 constexpr uint8_t OPENTX_START_NO_CALIBRATION = 0x02;
 constexpr uint8_t OPENTX_START_NO_CHECKS = 0x04;
 
-#if defined(STATUS_LEDS)
+#if defined(STATUS_LED_STATES)
+  #include "status_led.h"
+  #define LED_WARN_BEGIN(type)         statusLedWarnBegin(STATUS_LED_WARN_##type)
+  #define LED_WARN_END(type)           statusLedWarnEnd(STATUS_LED_WARN_##type)
+  #define LED_ERROR_BEGIN()            LED_WARN_BEGIN(ALERT)
+  #define LED_ERROR_END()              LED_WARN_END(ALERT)
+#elif defined(STATUS_LEDS)
   #define LED_ERROR_BEGIN()            ledRed()
   // Green "ready to use" if available, unless overridden by user or mfg preference
 #if !defined(POWER_LED_BLUE) && (defined(LED_GREEN_GPIO) || defined(LED_STRIP_GPIO))
@@ -587,6 +593,11 @@ constexpr uint8_t OPENTX_START_NO_CHECKS = 0x04;
 #else
   #define LED_ERROR_BEGIN()
   #define LED_ERROR_END()
+#endif
+
+#if !defined(STATUS_LED_STATES)
+  #define LED_WARN_BEGIN(type)         LED_ERROR_BEGIN()
+  #define LED_WARN_END(type)           LED_ERROR_END()
 #endif
 
 #if LCD_W <= 212

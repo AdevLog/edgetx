@@ -189,6 +189,10 @@ void per10ms()
 #endif
 #endif
 
+#if defined(STATUS_LED_STATES)
+  statusLedUpdate();
+#endif
+
   if (trimsCheckTimer) trimsCheckTimer--;
   trainerDecTimer();
 
@@ -845,7 +849,7 @@ void checkThrottleStick()
     strcpy(throttleNotIdle, STR_THROTTLE_NOT_IDLE);
   }
   // first - display warning; also deletes inputs if any have been before
-  LED_ERROR_BEGIN();
+  LED_WARN_BEGIN(THROTTLE);
   RAISE_ALERT(STR_THROTTLE_UPPERCASE, throttleNotIdle, STR_PRESS_ANY_KEY_TO_SKIP, AU_THROTTLE_ALERT);
 
 #if defined(PWR_BUTTON_PRESS)
@@ -854,6 +858,9 @@ void checkThrottleStick()
 
   while (!keyDown()) {
     if (!isThrottleWarningAlertNeeded()) {
+#if defined(STATUS_LED_STATES)
+      LED_WARN_END(THROTTLE);
+#endif
       return;
     }
 
@@ -883,7 +890,7 @@ void checkThrottleStick()
     sleep_ms(10);
   }
 
-  LED_ERROR_END();
+  LED_WARN_END(THROTTLE);
 }
 #endif
 
@@ -1871,7 +1878,7 @@ uint32_t pwrCheck()
           event_t evt = getEvent();
           SET_WARNING_INFO(msg, msg_len, 0);
           DISPLAY_WARNING(evt);
-          LED_ERROR_BEGIN();
+          LED_WARN_BEGIN(SHUTDOWN);
 
           WDG_RESET();
           lcdRefresh();
@@ -1883,7 +1890,7 @@ uint32_t pwrCheck()
           else if (!warningText) {
             // shutdown has been cancelled
             pwr_check_state = PWR_CHECK_PAUSED;
-            LED_ERROR_END();
+            LED_WARN_END(SHUTDOWN);
             return e_power_on;
           }
 #else  // COLORLCD

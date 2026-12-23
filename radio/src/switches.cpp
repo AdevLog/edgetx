@@ -912,7 +912,7 @@ void checkSwitches()
       break;
 
     cancelSplash();
-    LED_ERROR_BEGIN();
+    LED_WARN_BEGIN(SWITCH);
     resetBacklightTimeout();
 
     // first - display warning
@@ -1010,7 +1010,7 @@ void checkSwitches()
     sleep_ms(10);
   }
 
-  LED_ERROR_END();
+  LED_WARN_END(SWITCH);
 }
 #endif // GUI
 

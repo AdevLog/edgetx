@@ -45,6 +45,10 @@
 #include "dataconstants.h"
 #include "trainer.h"
 
+#if defined(STATUS_LED_STATES)
+  #include "status_led.h"
+#endif
+
 #if defined(FLYSKY_GIMBAL)
   #include "flysky_gimbal_driver.h"
 #endif
@@ -171,7 +175,9 @@ void boardInit()
 
 #if defined(STATUS_LEDS)
   ledInit();
-#if !defined(POWER_LED_BLUE)
+#if defined(STATUS_LED_STATES)
+  statusLedInit();
+#elif !defined(POWER_LED_BLUE)
   ledBlue();
 #else
   ledGreen();
@@ -296,7 +302,9 @@ void boardOff()
   rgbLedClearAll();
 #endif
 
-#if defined(STATUS_LEDS) && !defined(BOOT)
+#if defined(STATUS_LED_STATES) && !defined(BOOT)
+  statusLedOff();
+#elif defined(STATUS_LEDS) && !defined(BOOT)
   ledOff();
 #endif
 

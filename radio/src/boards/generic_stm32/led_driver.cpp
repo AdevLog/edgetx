@@ -142,6 +142,19 @@ __weak void ledBlue()
 #endif
 }
 
+#if defined(STATUS_LED_STATES)
+// On/off channels: any non-zero component turns the channel on
+void ledSetColor(uint32_t color)
+{
+  if (GET_RED(color)) GPIO_LED_GPIO_ON(LED_RED_GPIO);
+  else GPIO_LED_GPIO_OFF(LED_RED_GPIO);
+  if (GET_GREEN(color)) GPIO_LED_GPIO_ON(LED_GREEN_GPIO);
+  else GPIO_LED_GPIO_OFF(LED_GREEN_GPIO);
+  if (GET_BLUE(color)) GPIO_LED_GPIO_ON(LED_BLUE_GPIO);
+  else GPIO_LED_GPIO_OFF(LED_BLUE_GPIO);
+}
+#endif
+
 #if defined(FUNCTION_SWITCHES_RGB_LEDS)
 __weak uint32_t fsGetLedRGB(uint8_t index)
 {

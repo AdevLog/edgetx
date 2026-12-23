@@ -531,6 +531,11 @@ if(USBJ_EX)
   )
 endif()
 
+if(STATUS_LED_STATES)
+  add_definitions(-DSTATUS_LED_STATES)
+  set(SRC ${SRC} status_led.cpp)
+endif()
+
 if(POWER_LED_BLUE)
   add_definitions(-DPOWER_LED_BLUE)
 endif()
