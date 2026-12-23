@@ -1,0 +1,59 @@
+---
+# Builds only the RadioMaster Pocket firmware, with the same container and
+# script as build_fw.yml. The .bin is attached to the run as an artifact.
+name: Build Pocket firmware
+on:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - '.github/workflows/build_pocket.yml'
+      - 'cmake/**'
+      - 'radio/**'
+      - 'tools/build-common.sh'
+      - 'tools/build-gh.sh'
+      - '.gitmodules'
+      - 'CMakeLists.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pocket-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build pocket
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/edgetx/edgetx-dev:2.12
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Build pocket
+        env:
+          FLAVOR: pocket
+          EDGETX_VERSION_SUFFIX: custom
+          CMAKE_BUILD_PARALLEL_LEVEL: 4
+        run: ./tools/build-gh.sh
+
+      - name: Show firmware size and checksum
+        run: |
+          ls -l pocket-*
+          sha256sum pocket-*
+
+      - name: Upload pocket
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware-pocket
+          path: |
+            LICENSE
+            pocket-*.bin
+            pocket-*.uf2
+          if-no-files-found: error
