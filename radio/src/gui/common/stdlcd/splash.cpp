@@ -22,6 +22,9 @@
 #include "edgetx.h"
 #include "inactivity_timer.h"
 #include "os/sleep.h"
+#if defined(RADIO_POCKET)
+#include "gui/128x64/claude.h"
+#endif
 
 static bool splashStarted = false;
 
@@ -53,8 +56,19 @@ void waitSplash()
 
     tmr10ms_t tgtime = get_tmr10ms() + SPLASH_TIMEOUT;
 
+#if defined(RADIO_POCKET)
+    tmr10ms_t nextFrame = 0;
+#endif
+
     while (tgtime > get_tmr10ms()) {
       sleep_ms(1);
+
+#if defined(RADIO_POCKET)
+      if (!refresh && get_tmr10ms() >= nextFrame) {
+        drawSplashFrame(SPLASH_TIMEOUT - (tgtime - get_tmr10ms()));
+        nextFrame = get_tmr10ms() + SPLASH_FRAME_10MS;
+      }
+#endif
 
       getADC();
 

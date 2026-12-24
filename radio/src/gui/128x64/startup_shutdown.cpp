@@ -22,14 +22,21 @@
 #include "edgetx.h"
 #include "hal/rgbleds.h"
 #include "boards/generic_stm32/rgb_leds.h"
+#include "claude.h"
 
 
+#if defined(RADIO_POCKET)
+const unsigned char bmp_bye[] = {
+#include "zh_bye.lbm"
+};
+#else
 #define SLEEP_BITMAP_WIDTH             42
 #define SLEEP_BITMAP_HEIGHT            47
 
 const unsigned char bmp_sleep[]  = {
 #include "sleep.lbm"
 };
+#endif
 
 #if defined(RADIO_FAMILY_T20)
 constexpr uint8_t steps = NUM_FUNCTIONS_SWITCHES/2;
@@ -131,6 +138,26 @@ void drawShutdownAnimation(uint32_t duration, uint32_t totalDuration,
   lcdRefreshWait();
 }
 
+#if defined(RADIO_POCKET)
+void drawGoodbyeFrame(uint8_t frame)
+{
+  lcdRefreshWait();
+  lcdClear();
+  drawClaude(6, 30, 3, frame, true);
+  lcdDrawRect(62, 4, 58, 32, SOLID, ROUND);
+  lcdDrawLine(62, 26, 57, 33, SOLID, FORCE);
+  lcdDrawLine(57, 33, 62, 31, SOLID, FORCE);
+  lcdDraw1bitBitmap(67, 8, bmp_bye, 0);
+  lcdDrawFilledRect(62, 27, 1, 4, SOLID, ERASE);
+  lcdRefresh();
+  lcdRefreshWait();
+}
+
+void drawSleepBitmap()
+{
+  drawGoodbyeFrame(0);
+}
+#else
 void drawSleepBitmap()
 {
   lcdRefreshWait();
@@ -142,3 +169,4 @@ void drawSleepBitmap()
   lcdRefresh();
   lcdRefreshWait();
 }
+#endif

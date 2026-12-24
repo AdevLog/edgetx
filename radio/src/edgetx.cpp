@@ -29,6 +29,9 @@
 #endif
 
 #include "edgetx.h"
+#if defined(RADIO_POCKET)
+#include "gui/128x64/claude.h"
+#endif
 #include "io/frsky_firmware_update.h"
 #include "hal/adc_driver.h"
 #include "hal/switch_driver.h"
@@ -1158,7 +1161,14 @@ void edgeTxClose(uint8_t shutdown)
   storageCheck(true);
 
   uint32_t bye_start = time_get_ms();
+#if defined(RADIO_POCKET)
+  // Wave while the goodbye sound plays, and for at least 1.5 s
+  while (shutdown && (IS_PLAYING(ID_PLAY_PROMPT_BASE + AU_BYE) ||
+                      time_get_ms() - bye_start < 1500)) {
+    drawGoodbyeFrame(((time_get_ms() - bye_start) / 250) & 1);
+#else
   while (IS_PLAYING(ID_PLAY_PROMPT_BASE + AU_BYE)) {
+#endif
     if (time_get_ms() - bye_start > 5000/*5s*/) {
       TRACE("shutdown: bye audio timeout");
       break;

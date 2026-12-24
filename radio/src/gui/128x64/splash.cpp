@@ -20,6 +20,7 @@
  */
 
 #include "edgetx.h"
+#include "claude.h"
 
 const unsigned char splashdata[]  = {
   'S','P','S',0,
@@ -32,5 +33,21 @@ void drawSplash()
 {
   lcdClear();
   lcdDraw1bitBitmap(0, 0, splash_lbm, 0, 0);
+  lcdRefresh();
+}
+
+// Runs along the floor from left to right. The run is short enough for the
+// shortest splash setting (2 s); with a longer one, it waits on the right,
+// still waving, until the splash screen ends.
+void drawSplashFrame(uint32_t elapsed10ms)
+{
+  constexpr coord_t X0 = 1, X1 = LCD_W - CLAUDE_W - 1;
+  uint32_t t = min<uint32_t>(elapsed10ms, SPLASH_RUN_10MS);
+
+  lcdRefreshWait();
+  lcdClear();
+  lcdDraw1bitBitmap(0, 0, splash_lbm, 0, 0);
+  drawClaude(X0 + t * (X1 - X0) / SPLASH_RUN_10MS, LCD_H - CLAUDE_H - 1, 1,
+             elapsed10ms / SPLASH_FRAME_10MS, false);
   lcdRefresh();
 }
