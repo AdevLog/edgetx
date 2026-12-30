@@ -1,12 +1,15 @@
 ---
 # Builds only the RadioMaster Pocket firmware, with the same container and
 # script as build_fw.yml. The .bin is attached to the run as an artifact.
+# Pushing a tag that starts with "pocket-" also publishes it as a release.
 name: Build Pocket firmware
 on:
   push:
     branches:
       - 'claude/**'
       - 'pocket-custom'
+    tags:
+      - 'pocket-*'
     paths:
       - '.github/workflows/build_pocket.yml'
       - 'cmake/**'
@@ -58,3 +61,36 @@ jobs:
             pocket-*.bin
             pocket-*.uf2
           if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/pocket-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download firmware
+        uses: actions/download-artifact@v8
+        with:
+          name: firmware-pocket
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          {
+            echo "只能燒進 **RadioMaster Pocket**。燒錄前先備份 SD 卡，並升級到官方 EdgeTX v2.12.6。"
+            echo
+            echo "For the **RadioMaster Pocket** only. Back up the SD card and update to official EdgeTX v2.12.6 first."
+            echo
+            echo "安裝步驟、燈色和已知問題 / Installation, colours and known issues: [中文](https://github.com/$GH_REPO/blob/$TAG/README.md) | [English](https://github.com/$GH_REPO/blob/$TAG/README.en.md)"
+            echo
+            echo "SHA-256:"
+            echo '```'
+            sha256sum pocket-*.bin
+            echo '```'
+          } > notes.md
+          gh release create "$TAG" pocket-*.bin --verify-tag --title "$TAG" --notes-file notes.md
